@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Qaza">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Qaza Tracker</title>
+<style>
+:root{
+  --bg:#0e1416; --bg2:#141c1f; --card:#182226; --card2:#1f2b30; --line:#2a383d;
+  --text:#e8efed; --muted:#8fa19d; --accent:#4fbf9a; --accent2:#3a9c7c; --accent-ink:#06231a;
+  --gold:#d9b36c; --danger:#e07a6c; --empty:#243035;
+  --radius:18px; --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 6px 20px rgba(0,0,0,.25);
+}
+[data-theme=light]{
+  --bg:#f4f2ec; --bg2:#ebe8df; --card:#ffffff; --card2:#f3f1ea; --line:#e0dcd0;
+  --text:#1d2a27; --muted:#6b7a75; --accent:#2f8f6f; --accent2:#267a5e; --accent-ink:#ffffff;
+  --gold:#a77d2c; --danger:#b8493b; --empty:#e5e2d9;
+  --shadow:0 1px 2px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+  padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+.ar{font-family:"Noto Naskh Arabic","Geeza Pro","Traditional Arabic","Segoe UI",serif;direction:rtl;color:var(--gold);font-size:1.1em}
+.muted{color:var(--muted)} small{font-size:.82rem}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;max-width:760px;margin:0 auto}
+header.top h1{font-size:1.15rem;margin:0;font-weight:600;letter-spacing:.2px}
+header.top h1 span{color:var(--muted);font-weight:400}
+.iconbtn{background:none;border:1px solid var(--line);color:var(--text);border-radius:12px;min-width:44px;height:44px;font-size:1.1rem;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:1rem;font-weight:600}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;
+  min-height:52px;padding:0 18px;font:inherit;font-weight:600;cursor:pointer;transition:transform .08s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:active{background:var(--accent2)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:transparent}
+.btn.sm{min-height:40px;padding:0 12px;font-size:.9rem;border-radius:11px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+/* hero */
+.hero{text-align:center;padding:22px 16px 18px}
+.hero-label{color:var(--muted);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.hero-num{font-size:clamp(3rem,15vw,4.6rem);font-weight:700;line-height:1.05;margin:6px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.hero-sub{color:var(--muted)}
+.hero-sub b{color:var(--accent)}
+.bar{height:8px;background:var(--empty);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .5s ease}
+.bar.big{height:12px;margin:14px 0}
+.hero-actions{display:flex;gap:10px;margin-top:6px}
+.hero-actions .btn{flex:1}
+/* prayer cards */
+.pgrid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
+@media(min-width:620px){.pgrid{grid-template-columns:1fr 1fr}}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow)}
+.pcard .head{display:flex;justify-content:space-between;align-items:baseline}
+.pcard .name{font-weight:600;font-size:1.05rem}
+.pcard .rem{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px}
+.pcard .rem small{font-size:.8rem;font-weight:400;color:var(--muted);margin-left:4px}
+.pcard .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.pcard .acts{display:flex;gap:8px;margin-top:10px}
+.pcard .acts .btn.primary{flex:1;font-size:1.05rem;min-height:56px}
+.pcard .acts .btn.ghost{min-width:64px}
+.pcard.done{opacity:.75}
+.pcard.done .rem{color:var(--accent)}
+/* projection */
+.proj p{margin:6px 0}
+.proj b{color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:36px}
+/* forms */
+.field{margin:12px 0}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field label small{font-weight:400;color:var(--muted)}
+input[type=date],input[type=number],input[type=datetime-local],select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--text);font:inherit;padding:0 12px;color-scheme:dark}
+[data-theme=light] input,[data-theme=light] select{color-scheme:light}
+.row input[type=number]{flex:1;min-width:90px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.switch{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;font-weight:600}
+.switch input{width:24px;height:24px;accent-color:var(--accent)}
+.breakdown{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px;font-variant-numeric:tabular-nums}
+.bd-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.bd-row:last-of-type{border-bottom:0}
+.bd-row.total{border-top:2px solid var(--line);border-bottom:0;font-size:1.1rem}
+.bd-row.total b{color:var(--accent)}
+.bd-note{margin-top:10px;font-size:.92rem}
+.bd-note b{color:var(--accent)}
+.warn{color:var(--danger);font-size:.9rem;margin-top:8px}
+.ramlist{display:block;margin-top:6px;line-height:1.6}
+/* today */
+.dlist{display:flex;flex-direction:column;gap:10px}
+.ditem{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border-radius:16px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font:inherit;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.ditem .chk{width:32px;height:32px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;flex:none;font-weight:700;transition:all .2s}
+.ditem.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.ditem.on .chk{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ditem .nm{flex:1;font-weight:600;font-size:1.05rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.stat .v{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:.85rem}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:300px;margin:0 auto}
+.heat .dow{font-size:.7rem;color:var(--muted);text-align:center}
+.cell{aspect-ratio:1;border-radius:6px;background:var(--empty);border:0;padding:0;cursor:pointer;position:relative;font-size:.62rem;color:transparent}
+.cell.l1{background:color-mix(in srgb,var(--accent) 22%,var(--empty))}
+.cell.l2{background:color-mix(in srgb,var(--accent) 45%,var(--empty))}
+.cell.l3{background:var(--accent)}
+.cell.fut{visibility:hidden}
+.cell.sel{outline:2px solid var(--gold);outline-offset:1px}
+.cell.td{box-shadow:inset 0 0 0 2px var(--text)}
+.cell.m1::after{content:attr(data-m);position:absolute;top:-1px;left:3px;color:var(--muted);font-size:.6rem}
+.legend{display:flex;gap:6px;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted);margin-top:10px}
+.legend .cell{width:14px;aspect-ratio:1;cursor:default}
+/* history */
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:38px}
+.seg button.on{background:var(--card2);color:var(--text)}
+.chart svg{width:100%;height:auto;display:block}
+.chart .cap{font-size:.85rem;color:var(--muted);min-height:1.3em;margin-top:6px}
+.hday{margin:16px 0 6px;display:flex;justify-content:space-between;font-weight:600}
+.hday span:last-child{color:var(--accent)}
+.hentry{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hentry .t{color:var(--muted);font-size:.85rem;width:48px;font-variant-numeric:tabular-nums}
+.hentry .p{flex:1}
+.hentry .n{font-weight:700;font-variant-numeric:tabular-nums}
+.hentry .btn{min-height:40px;min-width:44px;padding:0 10px}
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs .in{display:flex;max-width:760px;width:100%}
+nav.tabs[hidden]{display:none}
+nav.tabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:.75rem;padding:8px 0 10px;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .ic{font-size:1.35rem;line-height:1}
+nav.tabs button.on{color:var(--accent)}
+/* toast/modal */
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:var(--text);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:12px;transition:all .25s;z-index:20;max-width:92vw;font-weight:500}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#toast button{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;padding:8px 10px;cursor:pointer;min-height:40px}
+[data-theme=dark] #toast button{color:var(--accent2)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
+#modal.show{display:flex}
+#modal .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line);max-height:90vh;overflow:auto}
+@media(min-width:620px){#modal{align-items:center}#modal .sheet{border-radius:22px}}
+.sheet h3{margin:0 0 6px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.quick .btn{flex:1;min-width:60px}
+.setup-intro{text-align:center;padding:22px 8px 4px}
+.setup-intro .bism{font-size:1.5rem}
+.setup-intro h2{margin:8px 0 4px;font-weight:600}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.pop{animation:pop .35s}
+.sec-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 4px 4px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Qaza <span>· <span class="ar">قضاء</span></span></h1>
+  <div class="row">
+    <button class="iconbtn" data-a="undo" title="Undo" aria-label="Undo" id="hdrUndo">↶</button>
+    <button class="iconbtn" data-a="theme" title="Toggle light/dark" aria-label="Toggle theme" id="themeBtn">☾</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-setup"></section>
+  <section class="view" id="v-qaza"></section>
+  <section class="view" id="v-today"></section>
+  <section class="view" id="v-history"></section>
+  <section class="view" id="v-settings"></section>
+</main>
+
+<nav class="tabs" id="nav" hidden>
+  <div class="in">
+    <button data-a="tab" data-p="qaza"><span class="ic">◐</span>Qaza</button>
+    <button data-a="tab" data-p="today"><span class="ic">✓</span>Today</button>
+    <button data-a="tab" data-p="history"><span class="ic">▤</span>History</button>
+    <button data-a="tab" data-p="settings"><span class="ic">⚙</span>Settings</button>
+  </div>
+</nav>
+
+<div id="toast"><span id="toastMsg"></span><button data-a="undo" id="toastUndo">Undo</button></div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ============ constants & state ============ */
+const PRAYERS = [
+  {key:'fajr',    en:'Fajr',    ar:'الفجر'},
+  {key:'dhuhr',   en:'Dhuhr',   ar:'الظهر'},
+  {key:'asr',     en:'Asr',     ar:'العصر'},
+  {key:'maghrib', en:'Maghrib', ar:'المغرب'},
+  {key:'isha',    en:'Isha',    ar:'العشاء'},
+  {key:'witr',    en:'Witr',    ar:'الوتر'},
+];
+const PMAP = Object.fromEntries(PRAYERS.map(p=>[p.key,p]));
+const KEY = 'qaza-tracker-v1';
+const UNDO_MAX = 20;
+
+const freshState = () => ({v:1, settings:null, log:[], daily:{}, undo:[], goal:1, theme:'dark'});
+let S = load();
+let tab = 'qaza';
+let selDay = null;            // date being edited on Today tab (null = today)
+let chartMode = 'day';
+let histLimit = 30;           // number of days shown in history list
+let lastDay = null;
+let heroShown = null;
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.v) return Object.assign(freshState(), s); }catch(e){}
+  return freshState();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('⚠ Could not save — storage full or blocked'); } }
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const fmt = n => Math.round(n).toLocaleString();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function ymd(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function todayStr(){ return ymd(new Date()); }
+function dayNum(s){ const [y,m,d] = s.split('-').map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); }
+function fromDayNum(n){ const d = new Date(n*864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`; }
+function dateOfTs(ts){ return ymd(new Date(ts)); }
+function fmtD(s){ if(!s) return '—'; const [y,m,d] = s.split('-'); return `${d}.${m}.${y}`; }
+function niceDate(s, opts){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined, opts || {weekday:'short', day:'numeric', month:'short', year:'numeric'}); }
+function addDays(s, n){ return fromDayNum(dayNum(s)+n); }
+function activePrayers(){ return PRAYERS.filter(p => p.key !== 'witr' || (S.settings && S.settings.includeWitr)); }
+function pname(k){ return PMAP[k] ? PMAP[k].en : k; }
+function spanText(days){
+  if(days < 60) return `${days} days`;
+  const y = Math.floor(days/365.25), m = Math.round((days - y*365.25)/30.44);
+  return (y ? `${y} yr${y>1?'s':''} ` : '') + (m ? `${m} mo` : '');
+}
+
+/* ============ Hijri calendar ============ */
+// Primary: Intl Umm al-Qura calendar. Fallback: arithmetic (tabular) Islamic calendar.
+const hijriFmt = (() => {
+  for(const cal of ['islamic-umalqura','islamic-civil','islamic']){
+    try{
+      const f = new Intl.DateTimeFormat(`en-u-ca-${cal}-nu-latn`, {day:'numeric', month:'numeric', year:'numeric', timeZone:'UTC'});
+      if(!f.resolvedOptions().calendar.startsWith('islamic')) continue;
+      const t = hijriIntl(f, dayNum('2025-03-02'));          // should be ~1–2 Ramadan 1446
+      if(t.m === 9 && t.y === 1446) return f;
+    }catch(e){}
+  }
+  return null;
+})();
+function hijriIntl(f, dn){
+  const o = {}; f.formatToParts(new Date(dn*864e5)).forEach(p => o[p.type] = p.value);
+  return {y: parseInt(o.relatedYear || o.year), m: +o.month, d: +o.day};
+}
+function hijriTabular(dn){
+  const jd = dn + 2440588; let l = jd - 1948440 + 10632;
+  const n = Math.floor((l-1)/10631); l = l - 10631*n + 354;
+  const j = Math.floor((10985-l)/5316)*Math.floor(50*l/17719) + Math.floor(l/5670)*Math.floor(43*l/15238);
+  l = l - Math.floor((30-j)/15)*Math.floor(17719*j/50) - Math.floor(j/16)*Math.floor(15238*j/43) + 29;
+  const m = Math.floor(24*l/709), d = l - Math.floor(709*m/24);
+  return {y: 30*n + j - 30, m, d};
+}
+const hijri = dn => hijriFmt ? hijriIntl(hijriFmt, dn) : hijriTabular(dn);
+const ramCache = {};
+// Ramadans whose 1st day falls in [from, to)
+function ramadansBetween(from, to){
+  const k = from + '|' + to; if(ramCache[k]) return ramCache[k];
+  const a = dayNum(from), b = dayNum(to), out = [];
+  if(b > a && b - a < 40000){
+    let prev = hijri(a-1).m;
+    for(let x = a; x < b; x++){
+      const h = hijri(x);
+      if(h.m === 9 && prev !== 9) out.push({hy: h.y, date: fromDayNum(x)});
+      prev = h.m;
+    }
+  }
+  return ramCache[k] = out;
+}
+
+/* ============ core math ============ */
+function compute(s){
+  const total = Math.max(0, dayNum(s.startDate) - dayNum(s.pubertyDate));
+  const ramDays = s.ramadans * s.daysPerRamadan;
+  const prayed = ramDays + s.extraDays;
+  const missed = Math.max(0, total - prayed);
+  return {total, ramDays, prayed, missed};
+}
+function completedMap(){
+  const m = {}; PRAYERS.forEach(p => m[p.key] = 0);
+  S.log.forEach(e => { if(m[e.p] !== undefined) m[e.p] += e.n; });
+  return m;
+}
+function status(){
+  const owed = compute(S.settings).missed, done = completedMap(), ps = activePrayers();
+  const rows = ps.map(p => { const d = Math.min(done[p.key], owed); return {...p, owed, done:d, rem: owed - d}; });
+  const totOwed = owed * ps.length, totDone = rows.reduce((a,r)=>a+r.done,0), totRem = totOwed - totDone;
+  return {rows, owed, totOwed, totDone, totRem, maxRem: Math.max(0, ...rows.map(r=>r.rem)), pct: totOwed ? totDone/totOwed*100 : 100};
+}
+function perDayTotals(){
+  const m = {}; S.log.forEach(e => { const d = dateOfTs(e.ts); m[d] = (m[d]||0) + e.n; }); return m;
+}
+function pace14(){
+  const t = dayNum(todayStr()); let sum = 0;
+  S.log.forEach(e => { const diff = t - dayNum(dateOfTs(e.ts)); if(diff >= 0 && diff < 14) sum += e.n; });
+  return sum / 14;
+}
+
+/* ============ undo / mutations ============ */
+function pushUndo(a){ S.undo.push(a); while(S.undo.length > UNDO_MAX) S.undo.shift(); }
+function undo(){
+  const a = S.undo.pop();
+  if(!a){ toast('Nothing to undo'); return; }
+  if(a.t === 'add') S.log = S.log.filter(e => !a.ids.includes(e.id));
+  else if(a.t === 'del'){ S.log.push(a.entry); S.log.sort((x,y)=>x.ts-y.ts); }
+  else if(a.t === 'edit'){ const i = S.log.findIndex(e => e.id === a.before.id); if(i>=0) S.log[i] = a.before; }
+  else if(a.t === 'daily'){ setDaily(a.date, a.p, a.prev); }
+  save(); renderAll(); toast('Undone: ' + a.label, false);
+}
+function addQaza(items, label){
+  const st = status(), remMap = Object.fromEntries(st.rows.map(r=>[r.key,r.rem]));
+  const ts = Date.now(), ids = [];
+  items.forEach(({p,n}) => {
+    n = Math.min(n, remMap[p] ?? 0);
+    if(n > 0){ const id = uid(); ids.push(id); S.log.push({id, ts, p, n}); }
+  });
+  if(!ids.length){ toast('Already complete — Alhamdulillah'); return; }
+  pushUndo({t:'add', ids, label}); save(); renderAll(true); toast(label, true);
+  if(navigator.vibrate) navigator.vibrate(15);
+}
+function setDaily(date, p, val){
+  const d = S.daily[date] || (S.daily[date] = {});
+  if(val) d[p] = 1; else delete d[p];
+  if(!Object.keys(d).length) delete S.daily[date];
+}
+
+/* ============ UI: toast & modal ============ */
+let toastTimer;
+function toast(msg, withUndo){
+  $('#toastMsg').textContent = msg; $('#toastUndo').style.display = withUndo ? '' : 'none';
+  $('#toast').classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), withUndo ? 4000 : 2200);
+}
+function openModal(html, bind){ $('#sheet').innerHTML = html; $('#modal').classList.add('show'); bind && bind($('#sheet')); }
+function closeModal(){ $('#modal').classList.remove('show'); $('#sheet').innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+
+/* ============ setup / settings form ============ */
+function defaultSettings(){
+  const s = {pubertyDate:'2014-11-01', startDate: todayStr(), daysPerRamadan:30, extraDays:365, includeWitr:true};
+  s.ramadans = ramadansBetween(s.pubertyDate, s.startDate).length; s.ramadansManual = false;
+  return s;
+}
+function formHTML(s){
+  return `
+  <div class="field"><label for="f-pub">Date you reached puberty <small>— start of obligation</small></label>
+    <input type="date" id="f-pub" value="${s.pubertyDate}"></div>
+  <div class="field"><label for="f-start">Date you started praying regularly</label>
+    <input type="date" id="f-start" value="${s.startDate}"></div>
+  <div class="field"><label for="f-ram">Ramadans you prayed all 5 prayers</label>
+    <div class="row"><input type="number" inputmode="numeric" min="0" id="f-ram" value="${s.ramadans}">
+    <button type="button" class="btn ghost sm" data-a="ramReset">Use suggested: <b id="f-ramsug">–</b></button></div>
+    <small class="muted ramlist" id="f-ramlist"></small></div>
+  <div class="grid2">
+    <div class="field"><label for="f-dpr">Days per Ramadan</label><input type="number" inputmode="numeric" min="0" max="30" id="f-dpr" value="${s.daysPerRamadan}"></div>
+    <div class="field"><label for="f-extra">Extra days prayed <small>outside Ramadan</small></label><input type="number" inputmode="numeric" min="0" id="f-extra" value="${s.extraDays}"></div>
+  </div>
+  <label class="switch"><input type="checkbox" id="f-witr" ${s.includeWitr?'checked':''}> Include Witr <small class="muted">(Hanafi)</small></label>
+  <div class="breakdown" id="f-bd"></div>`;
+}
+function readForm(){
+  const num = (id, d) => { const v = parseInt($(id).value, 10); return isNaN(v) || v < 0 ? d : v; };
+  return {
+    pubertyDate: $('#f-pub').value, startDate: $('#f-start').value || todayStr(),
+    ramadans: num('#f-ram', 0), daysPerRamadan: num('#f-dpr', 30), extraDays: num('#f-extra', 0),
+    includeWitr: $('#f-witr').checked, ramadansManual: $('#f-ram').dataset.manual === '1',
+  };
+}
+function bindForm(initial){
+  const ram = $('#f-ram'); ram.dataset.manual = initial.ramadansManual ? '1' : '0';
+  ram.addEventListener('input', () => ram.dataset.manual = '1');
+  ['#f-pub','#f-start','#f-ram','#f-dpr','#f-extra','#f-witr'].forEach(id => $(id).addEventListener('input', updateBreakdown));
+  updateBreakdown();
+}
+function updateBreakdown(){
+  const pub = $('#f-pub').value, start = $('#f-start').value;
+  if(!pub || !start){ $('#f-bd').innerHTML = '<span class="muted">Enter both dates.</span>'; return; }
+  const list = ramadansBetween(pub, start);
+  $('#f-ramsug').textContent = list.length;
+  if($('#f-ram').dataset.manual !== '1') $('#f-ram').value = list.length;
+  $('#f-ramlist').innerHTML = list.length
+    ? `Ramadans in this period (${hijriFmt ? 'Umm al-Qura' : 'tabular'} calendar): ` + list.map(r => `${r.hy} AH <span style="opacity:.7">(${niceDate(r.date,{month:'short',year:'numeric'})})</span>`).join(' · ')
+    : 'No Ramadan fell between these dates.';
+  const s = readForm(), c = compute(s), n = s.includeWitr ? 6 : 5;
+  const warn = dayNum(start) < dayNum(pub) ? '<div class="warn">The start date is before the puberty date.</div>'
+             : c.prayed > c.total ? '<div class="warn">Days prayed exceed the total — missed days set to 0.</div>' : '';
+  $('#f-bd').innerHTML = `
+    <div class="bd-row"><span>Days from ${fmtD(pub)} to ${fmtD(start)}</span><b>${fmt(c.total)}</b></div>
+    <div class="bd-row"><span>Ramadans prayed: ${s.ramadans} × ${s.daysPerRamadan} days</span><b>− ${fmt(c.ramDays)}</b></div>
+    <div class="bd-row"><span>Extra days prayed outside Ramadan</span><b>− ${fmt(s.extraDays)}</b></div>
+    <div class="bd-row total"><span>Missed days</span><b>${fmt(c.missed)}</b></div>
+    <div class="bd-note">Each of the ${n} prayers (${PRAYERS.slice(0,n).map(p=>p.en).join(', ')}) starts at <b>${fmt(c.missed)}</b> owed
+      → <b>${fmt(c.missed*n)}</b> prayers in total.</div>${warn}`;
+}
+
+/* ============ renderers ============ */
+function renderSetup(){
+  const s = defaultSettings();
+  $('#v-setup').innerHTML = `
+  <div class="setup-intro"><div class="ar bism">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <h2>Set up your Qaza count</h2><p class="muted">Everything stays on this device. You can change these later in Settings.</p></div>
+  <div class="card">${formHTML(s)}
+    <div class="row" style="margin-top:16px"><button class="btn primary grow" data-a="confirmSetup">Confirm & start</button></div>
+  </div>
+  <div class="card"><h3>Moving from another device?</h3><p class="muted" style="margin-top:0">Import a backup file exported from this app.</p>
+    <button class="btn" data-a="import">Import backup (.json)</button></div>`;
+  bindForm(s);
+}
+
+function renderQaza(animate){
+  const st = status(), pace = pace14(), today = todayStr();
+  const paceLine = st.totRem === 0 ? `All qaza prayers are complete. <b>Alhamdulillah.</b>`
+    : pace > 0 ? (() => { const days = Math.ceil(st.totRem / pace);
+        return `At your current pace (<b>${pace.toFixed(1)}</b> prayers/day, last 14 days) you'll finish on <b>${niceDate(addDays(today, days),{day:'numeric',month:'long',year:'numeric'})}</b> <span class="muted">(${spanText(days)})</span>.`; })()
+    : `Log some qaza prayers to see a projection based on your last 14 days.`;
+  $('#v-qaza').innerHTML = `
+  <section class="card hero">
+    <div class="hero-label">Prayers remaining</div>
+    <div class="hero-num" id="heroNum">${fmt(heroShown ?? st.totRem)}</div>
+    <div class="hero-sub"><b>${st.pct.toFixed(st.pct < 10 ? 2 : 1)}%</b> done · ${fmt(st.totDone)} of ${fmt(st.totOwed)} made up</div>
+    <div class="bar big"><i style="width:${st.pct}%"></i></div>
+    <div class="hero-actions">
+      <button class="btn primary" data-a="set1" ${st.totRem?'':'disabled'}>✓ Prayed 1 full set</button>
+      <button class="btn ghost" data-a="undo" ${S.undo.length?'':'disabled'} style="flex:0 0 auto">↶ Undo</button>
+    </div>
+  </section>
+  <div class="pgrid">${st.rows.map(r => {
+    const pct = r.owed ? r.done/r.owed*100 : 100;
+    return `<div class="pcard ${r.rem?'':'done'}" id="pc-${r.key}">
+      <div class="head"><span class="name">${r.en}</span><span class="ar">${r.ar}</span></div>
+      <div class="rem">${fmt(r.rem)}<small>remaining</small></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="meta"><span>${fmt(r.done)} completed</span><span>${pct.toFixed(1)}%</span></div>
+      <div class="acts">
+        <button class="btn primary" data-a="pray1" data-p="${r.key}" ${r.rem?'':'disabled'}>✓ Prayed 1</button>
+        <button class="btn ghost" data-a="custom" data-p="${r.key}" ${r.rem?'':'disabled'} aria-label="Log custom amount of ${r.en}">+ #</button>
+      </div></div>`; }).join('')}</div>
+  <section class="card proj">
+    <h3>Projection</h3>
+    <p>${paceLine}</p>
+    ${st.totRem ? `<div style="margin-top:14px">
+      <label for="goal">If I make up <b id="gX">${S.goal}</b> set${S.goal>1?'s':''} per day…</label>
+      <input type="range" id="goal" min="1" max="20" step="1" value="${S.goal}">
+      <p id="gOut"></p></div>` : ''}
+  </section>
+  <div class="row" style="margin:4px 0 12px"><button class="btn ghost grow" data-a="custom" data-p="__set">+ Log several full sets</button></div>`;
+  const g = $('#goal');
+  if(g){ const upd = () => { const x = +g.value; S.goal = x; $('#gX').textContent = x; $('#gX').nextSibling.textContent = ` set${x>1?'s':''} per day…`;
+      const days = Math.ceil(st.maxRem / x);
+      $('#gOut').innerHTML = `…I finish on <b>${niceDate(addDays(today, days),{day:'numeric',month:'long',year:'numeric'})}</b> <span class="muted">(${spanText(days)}, ${x * activePrayers().length} prayers/day)</span>`; };
+    g.addEventListener('input', upd); g.addEventListener('change', save); upd(); }
+  // animated counter
+  const target = st.totRem, el = $('#heroNum'), from = heroShown ?? target;
+  heroShown = target;
+  if(animate && from !== target){
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    const t0 = performance.now(), dur = 450;
+    const step = t => { const k = Math.min(1, (t - t0)/dur), e = 1 - Math.pow(1-k, 3);
+      el.textContent = fmt(from + (target - from) * e); if(k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  } else el.textContent = fmt(target);
+}
+
+function dayDone(date){ const d = S.daily[date] || {}; return activePrayers().filter(p => d[p.key]).length; }
+function streaks(){
+  const n = activePrayers().length, t = dayNum(todayStr());
+  let cur = 0, x = t;
+  if(dayDone(fromDayNum(x)) < n) x--;                       // today not finished yet: count from yesterday
+  while(dayDone(fromDayNum(x)) >= n){ cur++; x--; }
+  const dates = Object.keys(S.daily).map(dayNum).sort((a,b)=>a-b);
+  let best = 0, run = 0, prev = null;
+  dates.forEach(d => { if(dayDone(fromDayNum(d)) >= n){ run = (prev !== null && d === prev + 1) ? run + 1 : 1; prev = d; best = Math.max(best, run); } });
+  return {cur, best: Math.max(best, cur)};
+}
+function renderToday(){
+  const today = todayStr(), date = selDay || today, d = S.daily[date] || {}, ps = activePrayers();
+  const done = ps.filter(p => d[p.key]).length, st = streaks();
+  const WEEKS = 12, t = dayNum(today), dow = (new Date().getDay() + 6) % 7;  // Monday = 0
+  const start = t - dow - 7*(WEEKS-1);
+  let cells = ['M','T','W','T','F','S','S'].map(x => `<div class="dow">${x}</div>`).join('');
+  for(let x = start; x < start + WEEKS*7; x++){
+    const ds = fromDayNum(x);
+    if(x > t){ cells += `<div class="cell fut"></div>`; continue; }
+    const k = dayDone(ds), lv = k === 0 ? 0 : k >= ps.length ? 3 : k/ps.length >= .5 ? 2 : 1;
+    const first = ds.endsWith('-01');
+    cells += `<button class="cell l${lv}${x===t?' td':''}${ds===date?' sel':''}${first?' m1':''}" data-m="${first?niceDate(ds,{month:'short'}):''}" data-a="pickDay" data-p="${ds}" title="${niceDate(ds)}: ${k}/${ps.length}"></button>`;
+  }
+  $('#v-today').innerHTML = `
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div><div style="font-weight:600;font-size:1.05rem">${date === today ? 'Today' : 'Editing past day'}</div>
+        <div class="muted">${niceDate(date,{weekday:'long',day:'numeric',month:'long'})} · ${done}/${ps.length}</div></div>
+      ${date !== today ? `<button class="btn sm" data-a="pickDay" data-p="${today}">Back to today</button>` : ''}
+    </div>
+    <div class="dlist">${ps.map(p => `
+      <button class="ditem ${d[p.key]?'on':''}" data-a="dtoggle" data-p="${p.key}">
+        <span class="chk">${d[p.key]?'✓':''}</span><span class="nm">${p.en}</span><span class="ar">${p.ar}</span>
+      </button>`).join('')}</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v">${st.cur}</div><div class="l">day streak 🔥</div></div>
+    <div class="stat"><div class="v">${st.best}</div><div class="l">best streak</div></div>
+  </div>
+  <div class="card"><h3>Last ${WEEKS} weeks</h3>
+    <div class="heat">${cells}</div>
+    <div class="legend">none <span class="cell l0"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span> all</div>
+    <p class="muted" style="font-size:.85rem;margin:8px 0 0">Tap a day to view or fix its record.</p>
+  </div>`;
+}
+
+function renderChart(){
+  const totals = perDayTotals(), today = todayStr(), t = dayNum(today);
+  let bars = [];
+  if(chartMode === 'day'){
+    for(let i = 29; i >= 0; i--){ const ds = fromDayNum(t - i); bars.push({v: totals[ds]||0, lab: niceDate(ds,{day:'numeric',month:'short'}), tick: i % 7 === 0 ? niceDate(ds,{day:'numeric',month:'short'}) : ''}); }
+  } else {
+    const dow = (new Date().getDay() + 6) % 7, wk0 = t - dow;
+    for(let i = 11; i >= 0; i--){ const s = wk0 - 7*i; let v = 0; for(let k=0;k<7;k++) v += totals[fromDayNum(s+k)]||0;
+      const lab = 'Week of ' + niceDate(fromDayNum(s),{day:'numeric',month:'short'}); bars.push({v, lab, tick: i % 3 === 0 ? niceDate(fromDayNum(s),{day:'numeric',month:'short'}) : ''}); }
+  }
+  const W = 340, H = 150, top = 16, bot = 22, max = Math.max(1, ...bars.map(b=>b.v)), bw = W / bars.length;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Qaza prayers per ${chartMode}">
+    <line x1="0" x2="${W}" y1="${H-bot}" y2="${H-bot}" stroke="var(--line)"/>
+    <text x="0" y="10" font-size="9" fill="var(--muted)">max ${max}</text>
+    ${bars.map((b,i) => { const h = (H-top-bot) * b.v / max, x = i*bw + bw*.15;
+      return `<g data-a="bar" data-p="${b.lab}: ${b.v}" style="cursor:pointer"><rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>
+        <rect x="${x}" y="${H-bot-h}" width="${bw*.7}" height="${Math.max(h, b.v?1:0)}" rx="2" fill="var(--accent)"><title>${b.lab}: ${b.v}</title></rect>
+        ${b.tick ? `<text x="${i===bars.length-1 ? W : i*bw + bw/2}" y="${H-6}" font-size="9" text-anchor="${i===bars.length-1?'end':'middle'}" fill="var(--muted)">${b.tick}</text>` : ''}</g>`; }).join('')}
+  </svg>`;
+  const sum = bars.reduce((a,b)=>a+b.v,0);
+  return `${svg}<div class="cap" id="chartCap">${fmt(sum)} prayers in the last ${chartMode==='day'?'30 days':'12 weeks'} · tap a bar for details</div>`;
+}
+function renderHistory(){
+  const byDay = {};
+  S.log.forEach(e => { const d = dateOfTs(e.ts); (byDay[d] = byDay[d] || []).push(e); });
+  const days = Object.keys(byDay).sort().reverse();
+  const list = days.slice(0, histLimit).map(d => {
+    const es = byDay[d].slice().sort((a,b)=>b.ts-a.ts), tot = es.reduce((a,e)=>a+e.n,0);
+    return `<div class="hday"><span>${niceDate(d)}</span><span>${fmt(tot)}</span></div>` + es.map(e => {
+      const tm = new Date(e.ts), p = PMAP[e.p] || {en:e.p, ar:''};
+      return `<div class="hentry"><span class="t">${pad(tm.getHours())}:${pad(tm.getMinutes())}</span>
+        <span class="p">${p.en} <span class="ar" style="font-size:.95em">${p.ar}</span></span><span class="n">×${e.n}</span>
+        <button class="btn ghost sm" data-a="hEdit" data-p="${e.id}" aria-label="Edit">✎</button>
+        <button class="btn ghost sm" data-a="hDel" data-p="${e.id}" aria-label="Delete">🗑</button></div>`; }).join('');
+  }).join('');
+  $('#v-history').innerHTML = `
+  <div class="card chart">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Qaza made up</h3>
+      <div class="seg"><button class="${chartMode==='day'?'on':''}" data-a="chartMode" data-p="day">Days</button><button class="${chartMode==='week'?'on':''}" data-a="chartMode" data-p="week">Weeks</button></div></div>
+    ${renderChart()}
+  </div>
+  <div class="card"><h3>Log</h3>
+    ${days.length ? list : '<div class="empty">No qaza logged yet. Every prayer counts — start with one.</div>'}
+    ${days.length > histLimit ? `<div class="row" style="margin-top:12px"><button class="btn ghost grow" data-a="more">Show older days</button></div>` : ''}
+  </div>`;
+}
+
+function renderSettings(){
+  const s = S.settings;
+  $('#v-settings').innerHTML = `
+  <div class="sec-title">Your calculation</div>
+  <div class="card">${formHTML(s)}
+    <div class="row" style="margin-top:16px"><button class="btn primary grow" data-a="saveSettings">Save changes</button></div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:0">Your logged qaza prayers are kept when you change these numbers.</p></div>
+  <div class="sec-title">Appearance</div>
+  <div class="card"><button class="btn grow" style="width:100%" data-a="theme">${S.theme==='dark'?'☀ Switch to light mode':'☾ Switch to dark mode'}</button></div>
+  <div class="sec-title">Backup</div>
+  <div class="card">
+    <p class="muted" style="margin-top:0">Data is stored only in this browser. Export a backup regularly, and import it on another device to continue there.</p>
+    <div class="row"><button class="btn grow" data-a="export">⬇ Export backup</button><button class="btn grow" data-a="import">⬆ Import backup</button></div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:0">${fmt(S.log.length)} log entries · ${Object.keys(S.daily).length} days of daily records</p>
+  </div>
+  <div class="sec-title">Danger zone</div>
+  <div class="card"><button class="btn danger" style="width:100%" data-a="reset">Erase all data on this device</button></div>
+  <p class="muted" style="text-align:center;font-size:.8rem;margin:20px 0">Hijri calendar: ${hijriFmt ? 'Umm al-Qura (built-in)' : 'tabular fallback'} · works offline</p>`;
+  bindForm(s);
+}
+
+function renderAll(animate){
+  document.documentElement.dataset.theme = S.theme;
+  $('#themeBtn').textContent = S.theme === 'dark' ? '☀' : '☾';
+  document.querySelector('meta[name=theme-color]').content = S.theme === 'dark' ? '#0e1416' : '#f4f2ec';
+  const setup = !S.settings;
+  $('#nav').hidden = setup; $('#hdrUndo').style.visibility = setup ? 'hidden' : '';
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  if(setup){ renderSetup(); $('#v-setup').classList.add('on'); return; }
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === tab));
+  if(tab === 'qaza') renderQaza(animate);
+  if(tab === 'today') renderToday();
+  if(tab === 'history') renderHistory();
+  if(tab === 'settings') renderSettings();
+  $('#v-' + tab).classList.add('on');
+}
+
+/* ============ modals ============ */
+function customModal(p){
+  const ps = activePrayers(), isSet = p === '__set';
+  openModal(`<h3>Log several</h3><p class="muted" style="margin-top:0">Record more than one at once.</p>
+    <div class="field"><label for="m-p">Prayer</label><select id="m-p">
+      <option value="__set" ${isSet?'selected':''}>Full sets (one of each prayer)</option>
+      ${ps.map(x => `<option value="${x.key}" ${x.key===p?'selected':''}>${x.en} — ${x.ar}</option>`).join('')}</select></div>
+    <div class="field"><label for="m-n">How many?</label><input type="number" inputmode="numeric" min="1" id="m-n" value="2"></div>
+    <div class="quick">${[2,3,5,10,30].map(n=>`<button class="btn sm" data-qn="${n}">${n}</button>`).join('')}</div>
+    <div class="row"><button class="btn ghost grow" data-a="closeModal">Cancel</button><button class="btn primary grow" id="m-ok">Log</button></div>`,
+  sh => {
+    sh.querySelectorAll('[data-qn]').forEach(b => b.onclick = () => $('#m-n').value = b.dataset.qn);
+    $('#m-ok').onclick = () => {
+      const n = parseInt($('#m-n').value, 10), sel = $('#m-p').value;
+      if(!(n > 0)){ $('#m-n').focus(); return; }
+      closeModal();
+      if(sel === '__set') addQaza(activePrayers().map(x => ({p:x.key, n})), `Logged ${n} full set${n>1?'s':''}`);
+      else addQaza([{p:sel, n}], `${pname(sel)} −${n}`);
+    };
+  });
+}
+function editModal(id){
+  const e = S.log.find(x => x.id === id); if(!e) return;
+  const d = new Date(e.ts), local = `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  openModal(`<h3>Edit entry</h3>
+    <div class="field"><label for="e-p">Prayer</label><select id="e-p">${PRAYERS.map(x => `<option value="${x.key}" ${x.key===e.p?'selected':''}>${x.en} — ${x.ar}</option>`).join('')}</select></div>
+    <div class="field"><label for="e-n">Count</label><input type="number" inputmode="numeric" min="1" id="e-n" value="${e.n}"></div>
+    <div class="field"><label for="e-t">Date & time</label><input type="datetime-local" id="e-t" value="${local}"></div>
+    <div class="row"><button class="btn danger" id="e-del">Delete</button><button class="btn ghost grow" data-a="closeModal">Cancel</button><button class="btn primary grow" id="e-ok">Save</button></div>`,
+  () => {
+    $('#e-del').onclick = () => { closeModal(); deleteEntry(id); };
+    $('#e-ok').onclick = () => {
+      const n = parseInt($('#e-n').value, 10), ts = new Date($('#e-t').value).getTime();
+      if(!(n > 0) || isNaN(ts)) return;
+      const before = {...e}; e.p = $('#e-p').value; e.n = n; e.ts = ts; S.log.sort((a,b)=>a.ts-b.ts);
+      pushUndo({t:'edit', before, label:'edit entry'}); save(); closeModal(); renderAll(); toast('Entry updated', true);
+    };
+  });
+}
+function deleteEntry(id){
+  const e = S.log.find(x => x.id === id); if(!e) return;
+  S.log = S.log.filter(x => x.id !== id);
+  pushUndo({t:'del', entry:e, label:`delete ${pname(e.p)} ×${e.n}`}); save(); renderAll(); toast(`Deleted ${pname(e.p)} ×${e.n}`, true);
+}
+
+/* ============ backup ============ */
+function exportData(){
+  const blob = new Blob([JSON.stringify({...S, exportedAt: new Date().toISOString(), app:'qaza-tracker'}, null, 1)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `qaza-backup-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Backup downloaded');
+}
+$('#importFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if(!d || !d.v || !Array.isArray(d.log) || typeof d.daily !== 'object') throw new Error('not a Qaza backup');
+    const msg = `Import backup from ${d.exportedAt ? new Date(d.exportedAt).toLocaleString() : 'file'}?\n\n${d.log.length} log entries, ${Object.keys(d.daily).length} daily records.\nThis REPLACES the data on this device.`;
+    if(!confirm(msg)) return;
+    delete d.exportedAt; delete d.app;
+    S = Object.assign(freshState(), d); heroShown = null; save(); tab = 'qaza'; renderAll(); toast('Backup imported');
+  }catch(err){ alert('Could not import: ' + err.message); }
+});
+
+/* ============ actions ============ */
+const actions = {
+  tab: (b,p) => { tab = p; selDay = null; histLimit = 30; renderAll(); window.scrollTo({top:0}); },
+  theme: () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); renderAll(); },
+  undo: () => undo(),
+  pray1: (b,p) => { addQaza([{p, n:1}], `${pname(p)} −1`); const c = $('#pc-'+p); if(c){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } },
+  set1: () => addQaza(activePrayers().map(x => ({p:x.key, n:1})), 'Logged 1 full set'),
+  custom: (b,p) => customModal(p),
+  closeModal: () => closeModal(),
+  ramReset: () => { $('#f-ram').dataset.manual = '0'; updateBreakdown(); },
+  confirmSetup: () => { const s = readForm(); if(!s.pubertyDate){ alert('Please enter your puberty date.'); return; }
+    S.settings = s; save(); tab = 'qaza'; renderAll(); toast('Bismillah — may Allah make it easy'); },
+  saveSettings: () => { const s = readForm(); if(!s.pubertyDate) return; S.settings = s; heroShown = null; save(); toast('Settings saved'); renderAll(); },
+  dtoggle: (b,p) => { const date = selDay || todayStr(), prev = !!(S.daily[date] && S.daily[date][p]);
+    setDaily(date, p, !prev); pushUndo({t:'daily', date, p, prev, label:`${pname(p)} ${niceDate(date,{day:'numeric',month:'short'})}`});
+    save(); renderAll(); if(navigator.vibrate) navigator.vibrate(10); },
+  pickDay: (b,p) => { selDay = p === todayStr() ? null : p; renderAll(); window.scrollTo({top:0, behavior:'smooth'}); },
+  chartMode: (b,p) => { chartMode = p; renderAll(); },
+  bar: (b,p) => { $('#chartCap').textContent = p; },
+  more: () => { histLimit += 30; renderAll(); },
+  hEdit: (b,p) => editModal(p),
+  hDel: (b,p) => deleteEntry(p),
+  export: () => exportData(),
+  import: () => $('#importFile').click(),
+  reset: () => { if(confirm('Erase ALL qaza data on this device? Export a backup first if you want to keep it.') && confirm('Are you sure? This cannot be undone.')){
+    localStorage.removeItem(KEY); S = freshState(); heroShown = null; renderAll(); } },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const f = actions[b.dataset.a]; if(f){ e.preventDefault(); f(b, b.dataset.p, e); }
+});
+
+/* midnight rollover: re-render when the date changes */
+function checkDay(){ const t = todayStr(); if(t !== lastDay){ lastDay = t; selDay = null; if(S.settings) renderAll(); } }
+setInterval(checkDay, 30000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) checkDay(); });
+
+lastDay = todayStr();
+renderAll();
+
+/* offline support */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
